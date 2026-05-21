@@ -1,0 +1,22 @@
+{
+  "name": "parking-ticket-server",
+  "version": "1.0.0",
+  "description": "Server for the parking ticket application",
+  "main": "merged-server.js",
+  "scripts": {
+    "start": "node merged-server.js",
+    "dev": "nodemon merged-server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "mongodb": "^6.19.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.0"
+  }
+}
