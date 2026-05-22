@@ -103,7 +103,7 @@ async function seedDatabase() {
       } else {
         status = 'Closed';
         assigned_to = 'Joe';
-        last_reviewed_by = 'DemoUser'; // Closed/Deleted ticket
+        last_reviewed_by = 'DemoAdmin'; // Closed/Deleted ticket
       }
 
       const now = new Date();

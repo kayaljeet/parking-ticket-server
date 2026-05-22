@@ -33,6 +33,34 @@ async function ensureDbConnected(req, res, next) {
 
 app.use(ensureDbConnected);
 
+// Middleware to verify auth tokens based on role
+function authenticateRole(allowedRole) {
+  return (req, res, next) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {
+      return res.status(401).json({ error: 'Unauthorized: No token provided' });
+    }
+
+    const token = authHeader.startsWith('Bearer ') ? authHeader.substring(7) : authHeader;
+
+    if (allowedRole === 'admin') {
+      const demoAdminToken = process.env.DEMO_ADMIN_TOKEN || 'demo-admin-token-default';
+      const generalAdminToken = process.env.ADMIN_TOKEN || 'admin-token-default';
+      if (token === demoAdminToken || token === generalAdminToken) {
+        return next();
+      }
+    } else if (allowedRole === 'reportee') {
+      const demoJoeToken = process.env.DEMO_JOE_TOKEN || 'demo-joe-token-default';
+      const generalReporteeToken = process.env.REPORTEE_TOKEN || 'reportee-token-default';
+      if (token === demoJoeToken || token === generalReporteeToken) {
+        return next();
+      }
+    }
+
+    return res.status(403).json({ error: 'Forbidden: Invalid token for this resource' });
+  };
+}
+
 // Helper to get paginated, searched, sorted results and map coordinates bounds
 async function getPaginatedAndFilteredResults(col, baseQuery, req) {
   let queryFilter = { ...baseQuery };
@@ -280,9 +308,9 @@ reporteeRouter.put('/locations/:id', async (req, res) => {
   }
 });
 
-// Mount routers
-app.use('/admin', adminRouter);
-app.use('/reportee', reporteeRouter);
+// Mount routers with role-based token authentication
+app.use('/admin', authenticateRole('admin'), adminRouter);
+app.use('/reportee', authenticateRole('reportee'), reporteeRouter);
 
 // Export app for Vercel Serverless Function compatibility
 module.exports = app;
